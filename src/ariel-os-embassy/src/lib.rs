@@ -229,10 +229,20 @@ async fn init_task(mut peripherals: hal::OptionalPeripherals) {
     // Clock startup and entropy collection may lend themselves to parallelization, provided that
     // doesn't impact runtime RAM or flash use.
 
-    // Block on this Future to reduce the size of this startup task, which is statically
-    // allocated.
     #[cfg(feature = "storage")]
-    embassy_futures::block_on(ariel_os_storage::init(&mut peripherals));
+    {
+        // With BLE on the nRF52, the flash goes through MPSL's timeslots: MPSL has to be started
+        // first, and its task has to run while storage initializes, so this can't block.
+        #[cfg(all(context = "nrf52", feature = "ble"))]
+        {
+            hal::ble::init_flash(&mut peripherals, spawner);
+            ariel_os_storage::init(&mut peripherals).await;
+        }
+        // Block on this Future to reduce the size of this startup task, which is statically
+        // allocated.
+        #[cfg(not(all(context = "nrf52", feature = "ble")))]
+        embassy_futures::block_on(ariel_os_storage::init(&mut peripherals));
+    }
 
     #[cfg(all(feature = "usb", context = "nrf"))]
     hal::usb::init();

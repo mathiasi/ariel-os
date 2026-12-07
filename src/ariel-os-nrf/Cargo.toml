@@ -15,6 +15,7 @@ ariel-os-rt = { workspace = true, features = ["memory-x"] }
 cortex-m = { workspace = true, optional = true }
 defmt = { workspace = true, optional = true }
 embassy-embedded-hal = { workspace = true, optional = true }
+embedded-storage-async = { workspace = true, optional = true }
 embassy-executor = { workspace = true, default-features = false, features = [
   "platform-cortex-m",
 ] }
@@ -93,7 +94,7 @@ time = ["dep:ariel-os-nrf-time", "embassy-nrf/time"]
 uart = ["dep:embedded-io-async", "ariel-os-embassy-common/uart"]
 
 ## Enables storage support.
-storage = ["dep:embassy-embedded-hal"]
+storage = ["dep:embassy-embedded-hal", "dep:embedded-storage-async"]
 
 ## Enables USB support.
 usb = []
